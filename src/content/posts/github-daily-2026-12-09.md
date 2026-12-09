@@ -1,8 +1,8 @@
 ---
-title: "镜像放哪儿、配置怎么改、上线后谁来盯？这三个开源工具可以一起用"
+title: "GitHub 每日开源精选 · 2026-12-09｜说好的上线了，怎么还是旧版？"
 published: 2026-12-09
 draft: false
-description: "用 Harbor 查镜像、用 Helm 在本地预览部署配置、用 Flux 核对集群正在运行哪个提交。三个工具各有一个可以照着试的入口。"
+description: "PR 是绿的，页面却没变。沿着镜像、配置、集群三处查过去，看看 Harbor、Helm 和 Flux 各能帮上什么忙。"
 tags: [GitHub, 开源, Kubernetes, 运维部署]
 category: 技术分享
 lang: zh-CN
@@ -15,33 +15,35 @@ githubRepos:
   - {name: fluxcd/flux2, id: 258469100}
 ---
 
-一个社团报名网站，本地跑通以后，接下来要交给别人部署。接手的人通常会问三句：镜像去哪里拉？测试环境的配置和正式环境差在哪儿？我刚合进去的改动，到底上没上？
+晚上十点，群里刚发完「报名网站已上线」。有人点开链接，发回来一张截图：**怎么还是上次活动的报名表？**
 
-这期看三个正好能回答这些问题的工具。各挑一个具体用法，不用先把整套 Kubernetes 平台搭起来才看得懂。
+换浏览器，还是旧的。PR 是绿的，部署群里还留着一句「镜像拉 latest 就行」。这时候多刷新几次，最大的作用大概是让大家都知道你在线。
 
-## 01｜Harbor：别只在群里丢一个镜像名
+假设问题不在浏览器缓存，往回查有三处：**集群有没有拿到新提交，部署配置有没有指向新镜像，镜像里装的是不是刚构建出来的版本。** 这期的三个项目，正好各能查一处。先从最容易被误会的 `latest` 说起。
 
-比如你在群里说「拉一下 `signup:latest`」。半个月后有人问线上到底用的哪个版本，群消息只能证明当时打了一个标签。标签可以重新指向别的镜像，**digest 才对应那份具体的内容**。
+## 01｜Harbor：两个镜像都叫 latest，你猜线上是哪一个？
 
-Harbor 是可以自己部署的镜像仓库。像报名网站这种内部项目，可以先建一个私有项目，让构建任务把镜像推进去。以后在项目的 **Repositories** 里点进对应仓库，就能看到每份制品的标签和 digest。测试通过后，发布记录里把 digest 一并存下来。出问题时，拿这条记录就能回去找实际用过的镜像，不用猜当时的 `latest` 指的是谁。
+前几天你推了一个 `signup:latest`，今天又推了一次。名字没变，背后已经不是同一份镜像。拿聊天记录来做追溯，就像拿「最新版.docx」去找上周的文件：大概知道是什么意思，但找不到那一份。
+
+Harbor 是个能自己部署的镜像仓库。进 **Repositories**，点开报名网站的镜像仓库，除了标签，还有一串以 `sha256:` 开头的 **digest**。发布记录里留它，比写「晚上十点的 latest」管用：下回可以直接对比集群实际拉取的镜像。
 
 ![Harbor 仓库制品列表中的漏洞扫描状态](./images/github-daily-2026-12-09/harbor-artifact-status.png)
 
-*Harbor 官方文档截图。右侧 Vulnerabilities 一栏是扫描状态，不是部署状态。来源：[Scan Individual Artifacts](https://goharbor.io/docs/main/administration/vulnerability-scanning/scan-individual-artifact/)，© Harbor Authors，CC BY 4.0。*
+*Harbor 制品列表。右侧是扫描状态，不是上线状态。图片：[Harbor 官方文档](https://goharbor.io/docs/main/administration/vulnerability-scanning/scan-individual-artifact/)，© Harbor Authors，CC BY 4.0。*
 
-如果实例接了扫描器，还可以选中一份镜像手动扫。这里容易看错：`Not Scanned` 是还没扫，`Queued` 是在排队。这两种都不能理解成「没发现问题」。扫描完成后，点 digest 可以看明细；排查时先看依赖版本和有没有修复版本，再决定是重建镜像还是记录例外。
+这一页还有个挺容易看错的地方。接了扫描器以后，你可以选中一份镜像发起扫描。显示 `Queued` 是还在排队，`Not Scanned` 是根本没扫。别看它没亮红灯，就当检查已经过了。真扫完，点进那份制品的 digest，再看具体是哪个组件、什么版本、有没有能升的版本。
 
 ![Harbor 扫描完成后的结果展示](./images/github-daily-2026-12-09/harbor-scan-result.png)
 
-*Harbor 官方文档里的扫描结果示例。来源：[Scan Individual Artifacts](https://goharbor.io/docs/main/administration/vulnerability-scanning/scan-individual-artifact/)，© Harbor Authors，CC BY 4.0。*
+*扫描完成后才能看结论。图片：[Harbor 官方文档](https://goharbor.io/docs/main/administration/vulnerability-scanning/scan-individual-artifact/)，© Harbor Authors，CC BY 4.0。*
 
 [开源地址：goharbor/harbor](https://github.com/goharbor/harbor)
 
-## 02｜Helm：改一行配置，先看看它会生成什么
+## 02｜Helm：配置写了三份副本，渲染出来呢？
 
-还是这个报名网站。测试环境只想跑一个副本，正式环境想跑三个。如果直接复制两套 Kubernetes YAML，以后换镜像或者改端口，就得记得两边都改。Helm 的做法是把公共的资源写成模板，再用不同的 values 文件填入不同的值。
+再往下查，有人打开配置说：「我明明改过了。」确实，改的是一份 values 文件。至于部署用的是不是这份、模板有没有读到那一项，光看这行改动还真答不出来。
 
-有 Helm 就能先试一遍，不需要连集群。下面拿默认模板做例子，故意关掉自动伸缩，把副本改成三个：
+不必去测试集群碰运气。装了 Helm，就能先拿默认 Chart 试一次：关掉自动伸缩，把副本数改成 3，再让它吐出真正的 Kubernetes 清单。
 
 ```bash
 helm create signup
@@ -49,25 +51,25 @@ printf 'replicaCount: 3\nautoscaling:\n  enabled: false\n' > signup-test.yaml
 helm template signup ./signup -f signup-test.yaml > rendered.yaml
 ```
 
-打开 `rendered.yaml`，找到 `kind: Deployment`，往下看 `spec.replicas` 是不是 3。也可以把 `signup-test.yaml` 换成另一份配置，分别渲染后用 `diff -u` 对比。日常审 PR 时，我会先看生成出来的镜像地址、端口和副本数。单看 values 文件多少有点像看型录，渲染以后才知道模板是不是真的用了那个字段。
+我用 Helm 4.0.0 跑了这个例子：输出里的 `Deployment` 确实是 `replicas: 3`。审你自己的项目时，更有用的是把改动前后的配置各渲染一遍，用 `diff -u` 比较。你以为只换了镜像，但如果端口也改了，它会和镜像一起出现在差异里。
 
-这里的 `helm template` 只是生成清单，不是发布成功。比如集群里缺某种自定义资源，单靠本地渲染并不能知道部署时会不会被拦。第一次接手别人写的 Chart，先渲染一遍再碰集群，至少能把「配置写错了」和「集群不接受」分开查。
+`helm template` 不会把东西部署上去。渲染正确、集群也肯收，这是两次检查。至少现在出了问题，你知道该回头看模板，还是往集群那边查。
 
 [开源地址：helm/helm](https://github.com/helm/helm) · [helm template 命令说明](https://docs.helm.sh/docs/helm/helm_template/)
 
-## 03｜Flux：PR 合了，集群跟上了吗？
+## 03｜Flux：PR 合并了，不代表集群收到了
 
-有人把报名网站的新镜像配置合进仓库，群里却还是会问「这版上了吗」。Flux 的工作是让集群自己取 Git 里的配置、应用变更，并把结果记在状态里。平时改的是仓库，出了问题也能先查集群到底拿到了哪个提交。
+假如镜像和清单都对，最后去看集群。Flux 会自己从 Git 拿配置、应用变更，还会把它处理到了哪一步记下来。以后群里再有人问「上了吗」，可以回一个提交号，而不是回「应该上了」。
 
-如果测试集群里已经装了 Flux，先看两个对象就够：
+在已经装好 Flux 的测试集群里，先看两条：
 
 ```bash
 flux get sources git -A
 flux get kustomizations -A --show-source
 ```
 
-第一条看 Git 来源有没有取到预期提交。第二条看对应的 Kustomization 有没有把配置应用成功。比方说来源已经更新，第二条却不显示就绪，那就不是「还没拉到代码」：点开状态消息查路径、缺少的配置对象或健康检查，比反复合 PR 更有效。
+第一条看 Git 来源有没有取到新提交，第二条看这份配置有没有应用成功。**新提交已经取到了，Kustomization 却不就绪**，就去读它的状态消息：可能是配置路径写错了，也可能是健康检查没过。再合一个空 PR 让它跑一次，对这两类问题都没什么用。
 
-先用一个不重要的测试应用练一遍：提交一个能看出来的改动，比如把副本从 1 改到 2，等 Flux 报出新修订，再到集群看实际副本数。这几步能对上，再考虑把正式环境也交给它。以后遇到临时手改又被恢复，先回仓库看看：Flux 正在照着 Git 持续对齐状态，不是在跟你抢键盘。
+想找个小东西试手，就在测试环境把副本从 1 改到 2。合并以后，先看 Flux 记录的新修订，再查集群里的实际副本数。两边对得上，才算看到改动从 Git 走完了这一趟。
 
 [开源地址：fluxcd/flux2](https://github.com/fluxcd/flux2) · [Flux 入门](https://fluxcd.io/flux/get-started/) · [Kustomization 状态说明](https://fluxcd.io/flux/components/kustomize/kustomizations/)
