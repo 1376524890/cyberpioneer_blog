@@ -1,8 +1,8 @@
 ---
-title: "GitHub 每日开源精选 · 2026-12-14｜「只改了一行」，为什么 diff 红了半屏？"
+title: "GitHub 每日开源精选 · 2026-12-14｜本地明明改成 2.5 秒，怎么提交的还是 250 毫秒？"
 published: 2026-12-14
 draft: false
-description: "用 bat 对上报错行，再用 delta 并排核对改动。拿一份六行配置练手，分清工作区、暂存区和真正会提交的内容。"
+description: "一份七行配置、三个不同版本。用 bat 和 delta 核对已暂存的改动，再对即将提交的内容跑校验。"
 tags: [GitHub, 开源, Git, 命令行]
 category: 技术分享
 lang: zh-CN
@@ -14,73 +14,71 @@ githubRepos:
   - {name: dandavison/delta, id: 193526915}
 ---
 
-发布前，同事说把超时改到了 3 秒。你打开 diff，一屏红、一屏绿，里面还夹着格式化工具刚刷过的缩进。仔细找了半天，真正值得问的是一行：代码原来等 800 毫秒，现在要等 3 秒。更巧的是，重试次数也从 2 改成了 4，这一行没有人提。
+评审留言：「第 4 行的重试窗口是 250 毫秒，比一次请求的超时还短。」你打开编辑器，第 4 行明明是 `2500`。先别回「我这儿不是」。他可能在看你上一次 `git add` 的快照，而你在看最后一次保存的文件。
 
-这类改动最容易在两个地方看漏。一个是别人贴给你的「第 4 行」，你的编辑器打开的却是另一份配置。另一个是你看完工作区，顺手以为那就是下一次提交的内容。今天用一份六行配置串一下：先让 bat 把行号和上下文钉准，再用 delta 把改前和改后并排摆开，最后查一眼暂存区。
-
-## bat：先把别人说的「第 4 行」找准
-
-[bat](https://github.com/sharkdp/bat) 是一个带语法高亮的文件查看器。它能按文件类型着色、显示行号，也能在 Git 工作区里标注改动。最实用的场景是你已经知道文件和行号，只想在终端看上下几行，不想把一份长配置从头滚一遍。
-
-先在一个**新的临时目录**里建一个练习仓库。这里的提交只存在本地，不涉及远程仓库：
+拿一个临时仓库复现。示例只是周报配置，不会启动任务、发邮件或推送远端：
 
 ```bash
+cd "$(mktemp -d)" || exit 1
 git init -q
-cat > app.yaml <<'YAML'
-service: reports
-upstream:
-  endpoint: /api/report
-  timeout_ms: 800
-  max_retries: 2
-  cache: false
-YAML
-git add app.yaml
+cat > report.json <<'JSON'
+{
+  "job": "weekly-report",
+  "request_timeout_ms": 800,
+  "retry_window_ms": 1500,
+  "send_email": true,
+  "timezone": "Asia/Shanghai"
+}
+JSON
+git add report.json
 git -c user.name=Demo -c user.email=demo@example.invalid commit -qm baseline
-bat --paging=never --style=numbers,changes --line-range 2:6 app.yaml
+sed -i.bak -e 's/: 1500/: 250/' -e 's/: true/: false/' report.json
+git add report.json
+sed -i.bak 's/: 250,/: 2500,/' report.json
+rm report.json.bak
 ```
 
-现在只会看到第 2 至 6 行，左侧仍显示源文件行号。第 4 行的值是 800，单位看字段名就知道。要把这段贴进工单，保留行号方便复核；要把内容交给下一个程序，去掉这些装饰，用 `cat` 或 bat 的纯文本模式。Ubuntu 或 Debian 的一些包会把可执行命令装成 `batcat`，遇到命令找不到，先看[官方安装说明](https://github.com/sharkdp/bat#installation)。
+## 第 4 行没变，变的是它的来源
 
-![bat 原创操作示意：六行 YAML 只显示第 2 至 6 行，仍保留源行号](./images/github-daily-2026-12-14/bat-lines.webp)
-
-*原创终端示意，字段和值来自上面的 YAML。项目提供 MIT 或 Apache-2.0 许可选项，详见 [bat 源码仓库](https://github.com/sharkdp/bat)。*
-
-行号还有个坑：它只对当前这一版文件有意义。要复盘昨天的提交，我会先确认报错对应哪个版本，再看那一版的行。比如试用 `git show HEAD:app.yaml | bat -l yaml` 直接看已提交内容；显式指定 YAML 是因为管道输入没有文件名可供识别。这样不需要先切走正在修改的分支。
-
-## delta：让两组数值站在同一行
-
-[delta](https://github.com/dandavison/delta) 负责给 Git diff 做高亮和排版。并排模式尤其适合比较参数：左边是旧值，右边是新值，行号就在旁边。先别改全局 Git 配置，直接在这个练习仓库把前面两处值改掉：
+[bat](https://github.com/sharkdp/bat#installation) 可以让两份内容按同一套行号对照。第一条读磁盘文件；第二条用 `git show :report.json` 取暂存区快照。管道没有文件名，所以显式指定 JSON。有的 Debian 包把命令叫 `batcat`。
 
 ```bash
-python3 - <<'PY'
-from pathlib import Path
-p = Path("app.yaml")
-p.write_text(p.read_text().replace("timeout_ms: 800", "timeout_ms: 3000")
-             .replace("max_retries: 2", "max_retries: 4"))
-PY
-git -c core.pager='delta --side-by-side --line-numbers' diff -- app.yaml
+bat --paging=never --style=numbers --line-range 2:7 report.json
+git show :report.json |
+  bat --paging=never --style=numbers -l json --line-range 2:7
 ```
 
-第 4 行应该是 `800 → 3000`，第 5 行是 `2 → 4`。把它们放在一起看，就知道为什么值得追问：如果超时是每次尝试的上限，重试又会增加尝试次数，两项变更叠加后，最慢的一次请求可能等得更久。具体上限还要看实现怎么定义重试次数，是否有全局截止时间，以及退避等待是否计入。diff 把问题指出来了，答案还得回代码里找。
+![bat 终端实录：工作区第 4 行是 2500，暂存区第 4 行还是 250](./images/github-daily-2026-12-14/bat-actual.webp)
 
-![delta 原创操作示意：左右并排核对超时从 800 到 3000 毫秒，重试从 2 到 4](./images/github-daily-2026-12-14/delta-review.webp)
+别漏看第 5 行：两边都是 `false`，所以普通 `git diff` 不会再告诉你「邮件发送已关闭」。要是这笔提交并不打算关邮件，只修第 4 行还不够。两份文件的差别解释了为什么会看走眼，接下来还要看这笔提交相对原来的行为改了什么。
 
-*原创终端示意，基于上面的相同配置；不是官方截图。配置细节见 [delta 官方手册](https://dandavison.github.io/delta/side-by-side-view.html)，项目采用 [MIT 许可](https://github.com/dandavison/delta/blob/main/LICENSE)。*
+## 两份 diff 回答两个问题
 
-窄终端上，两列各分一半，恰好会把长 URL 或 SQL 折成好几行。此时把 `--side-by-side` 去掉，只留行号和配色，通常更舒服。命令放进 CI 或脚本时，我会用 `git --no-pager diff` 输出普通补丁；CI 要消费的是数据，不需要终端里的左右两列。
-
-## 半屏红绿里，怎么区分格式变化
-
-前面的例子故意只动了两个值。遇到实际仓库里那种又改参数又跑格式化的提交，可以先用 `git diff --ignore-space-at-eol -- app.yaml` 排掉行尾空格带来的干扰。它不会把前导缩进一起忽略，这对 YAML 很重要：一个字段往右移两个空格，可能换了所属层级，视觉上只是一点空白，程序读到的却是另一份结构。先用默认 diff 看结构调整，再用忽略行尾空格的视图缩小核对范围。
-
-如果一次改动连文件路径也换了，我会先跑 `git status --short`，确认有几个文件、有没有尚未跟踪的新文件。只看 `git diff -- app.yaml` 时，新文件不会自己冒出来。再回头用 bat 分别打开生效配置和示例配置，按实际启动参数确认服务读哪一份。把这一步留到上线后补做，往往就会得到一个熟悉的结论：「代码是改了，但改的不是这台机器用的那份。」
-
-## 最后十秒：看看究竟会提交哪一份
-
-刚才的 `git diff` 比较的是工作区和暂存区。现在执行 `git add app.yaml`，再跑同一条 diff，应该没有输出。那两处修改并没有消失，已经进入暂存区。用下面这条就能重新看到它们：
+[delta](https://dandavison.github.io/delta/side-by-side-view.html) 只负责让差异好读，比较哪份文件还是 Git 说了算。不用改全局 Git 配置：
 
 ```bash
-git -c core.pager='delta --side-by-side --line-numbers' diff --cached -- app.yaml
+git --no-pager diff --cached -- report.json |
+  delta --side-by-side --line-numbers --width 100
+git --no-pager diff -- report.json |
+  delta --side-by-side --line-numbers --width 100
 ```
 
-如果你在 `git add` 后又把重试改成 3，普通 diff 会显示 `4 → 3`，但暂存区比当前提交仍是 `2 → 4`。这也是为什么我会把第二条命令留到按下提交键之前跑。代码审查不用每次都摆出两列，**但要确认你看的，确实是接下来要交出去的那一版。**
+![delta 终端实录：上半比较已提交与已暂存，下半只显示尚未暂存的修正](./images/github-daily-2026-12-14/delta-actual.webp)
+
+上半是 `1500 → 250`，还改了邮件开关；下半只剩 `250 → 2500`。如果你正在看「马上要提交什么」，用上半段；如果你正在找「哪行还没加进去」，用下半段。终端不够宽时，去掉 `--side-by-side --width 100` 就好，别为了并排让键名全折到下一行。
+
+## 修正要在即将提交的版本上验收
+
+这个例子的业务约束是假设重试窗口至少能容纳一次完整请求。把约束写成检查，先跑一遍，再重新暂存并复跑：
+
+```bash
+git show :report.json | python3 -c '
+import json, sys
+p = json.load(sys.stdin)
+if p["retry_window_ms"] < p["request_timeout_ms"]:
+    sys.exit("重试窗口小于单次请求超时")
+print("OK: retry window covers one request")
+'
+```
+
+第一次会失败，哪怕编辑器里已经是 `2500`。确认邮件开关也符合本次需求后，再 `git add report.json` 并重跑；此时检查通过，`git diff --cached` 里应是 `1500 → 2500`。真实服务的重试窗口如果有其他定义，检查条件也跟着变。能复用的不是这条毫秒限制，而是**提交前查暂存区，CI 查已提交文件**。两边检查同一条规则，但要喂对输入。
