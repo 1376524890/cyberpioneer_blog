@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="③ 重试后，观察新的处理结果">
+<rect width="800" height="500" rx="24" fill="#eaf1f9"/>
+<text x="28" y="43" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="30" fill="#122a46" font-weight="700">③ 重试后，观察新的处理结果</text>
+<text x="28" y="72" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="19" fill="#52677d" font-weight="400">Logdy · 结构化字段过滤（合成示例）</text>
+<rect x="24" y="92" width="752" height="382" rx="12" fill="#fff" stroke="#c8d6e5"/>
+<rect x="42" y="108" width="716" height="45" rx="12" fill="#eff4f9" stroke="none"/>
+<text x="58" y="137" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="24" fill="#263d57" font-weight="700">实时日志</text>
+<rect x="330" y="115" width="355" height="32" rx="6" fill="#fff" stroke="#adc4da"/>
+<text x="347" y="138" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="20" fill="#245f9a" font-weight="600">筛选：task = t-104</text>
+<circle cx="714" cy="130" r="8" fill="#36a76a"/>
+<rect x="42" y="170" width="716" height="38" rx="4" fill="#183c67" stroke="none"/>
+<text x="55" y="196" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="21" fill="#fff" font-weight="600">时间</text>
+<text x="230" y="196" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="21" fill="#fff" font-weight="600">级别</text>
+<text x="346" y="196" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="21" fill="#fff" font-weight="600">尝试</text>
+<text x="470" y="196" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="21" fill="#fff" font-weight="600">事件</text>
+<rect x="42" y="217" width="716" height="39" rx="4" fill="#ffe5e9" stroke="none"/>
+<text x="55" y="243" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:42:08</text>
+<text x="230" y="243" font-family="monospace" font-size="20" fill="#b02135" font-weight="600">ERROR</text>
+<text x="346" y="243" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">1</text>
+<text x="470" y="243" font-family="monospace" font-size="20" fill="#b02135" font-weight="600">timeout</text>
+<rect x="42" y="261" width="716" height="39" rx="4" fill="#f2f6fb" stroke="none"/>
+<text x="55" y="287" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:43:20</text>
+<text x="230" y="287" font-family="monospace" font-size="20" fill="#34516c" font-weight="600">INFO</text>
+<text x="346" y="287" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">2</text>
+<text x="470" y="287" font-family="monospace" font-size="20" fill="#34516c" font-weight="600">retry accepted</text>
+<rect x="42" y="305" width="716" height="39" rx="4" fill="#f2f6fb" stroke="none"/>
+<text x="55" y="331" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:43:21</text>
+<text x="230" y="331" font-family="monospace" font-size="20" fill="#34516c" font-weight="600">INFO</text>
+<text x="346" y="331" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">2</text>
+<text x="470" y="331" font-family="monospace" font-size="20" fill="#34516c" font-weight="600">parse started</text>
+<rect x="42" y="349" width="716" height="39" rx="4" fill="#dff5e9" stroke="none"/>
+<text x="55" y="375" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:43:24</text>
+<text x="230" y="375" font-family="monospace" font-size="20" fill="#26734e" font-weight="600">INFO</text>
+<text x="346" y="375" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">2</text>
+<text x="470" y="375" font-family="monospace" font-size="20" fill="#26734e" font-weight="600">completed</text>
+<text x="58" y="438" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="25" fill="#26734e" font-weight="700">尝试 2：已完成</text>
+<text x="296" y="438" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="21" fill="#52677d" font-weight="400">不是上一次的错误，也不只是已受理。</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="① 搜索命中，原文仍然保留">
+<rect width="800" height="500" rx="24" fill="#eaf1f9"/>
+<text x="28" y="43" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="30" fill="#122a46" font-weight="700">① 搜索命中，原文仍然保留</text>
+<text x="28" y="72" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="19" fill="#52677d" font-weight="400">Klogg · 合成日志操作示意</text>
+<rect x="24" y="90" width="752" height="380" rx="12" fill="#fff" stroke="#c8d6e5"/>
+<rect x="42" y="106" width="716" height="48" rx="12" fill="#eff4f9" stroke="none"/>
+<text x="58" y="137" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="22" fill="#263d57" font-weight="700">worker.log</text>
+<rect x="434" y="114" width="308" height="32" rx="6" fill="#fff" stroke="#adc4da"/>
+<text x="451" y="137" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="20" fill="#235b9e" font-weight="600">查找：t-104</text>
+<rect x="42" y="161" width="716" height="33" rx="4" fill="#fff" stroke="none"/>
+<text x="55" y="184" font-family="monospace" font-size="21" fill="#34516c" font-weight="400">09:42:01  INFO   t-104  received</text>
+<rect x="42" y="198" width="716" height="33" rx="4" fill="#fff" stroke="none"/>
+<text x="55" y="221" font-family="monospace" font-size="21" fill="#34516c" font-weight="400">09:42:03  INFO   t-104  parse started</text>
+<rect x="42" y="235" width="716" height="33" rx="4" fill="#fff3d2" stroke="none"/>
+<text x="55" y="258" font-family="monospace" font-size="21" fill="#955700" font-weight="400">09:42:04  WARN   t-104  parse delayed</text>
+<rect x="42" y="272" width="716" height="33" rx="4" fill="#ffe5e9" stroke="none"/>
+<text x="55" y="295" font-family="monospace" font-size="21" fill="#b02135" font-weight="400">09:42:08  ERROR  t-104  timeout</text>
+<rect x="42" y="309" width="716" height="33" rx="4" fill="#fff" stroke="none"/>
+<text x="55" y="332" font-family="monospace" font-size="21" fill="#64778d" font-weight="400">09:42:09  INFO   t-105  completed</text>
+<rect x="42" y="354" width="716" height="48" rx="12" fill="#e4edfa" stroke="none"/>
+<text x="58" y="385" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="23" fill="#204f84" font-weight="700">匹配  t-104   ·   4 条     |     查看原文</text>
+<text x="56" y="439" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="24" fill="#183c67" font-weight="600">先看 WARN 之前发生了什么，而非只摘 ERROR。</text>
+</svg>
