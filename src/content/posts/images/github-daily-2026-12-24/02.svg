@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="② 两个文件合成一条时间轴">
+<rect width="800" height="500" rx="24" fill="#eaf1f9"/>
+<text x="28" y="43" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="30" fill="#122a46" font-weight="700">② 两个文件合成一条时间轴</text>
+<text x="28" y="72" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="19" fill="#52677d" font-weight="400">lnav · 按解析后的时间排列（合成示例）</text>
+<rect x="25" y="94" width="350" height="139" rx="12" fill="#fff" stroke="#c8d6e5"/>
+<rect x="425" y="94" width="350" height="139" rx="12" fill="#fff" stroke="#c8d6e5"/>
+<text x="42" y="125" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="24" fill="#245f9a" font-weight="700">api.log</text>
+<text x="442" y="125" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="24" fill="#26734e" font-weight="700">worker.log</text>
+<text x="42" y="163" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:42:00  202 accepted</text>
+<text x="42" y="197" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:42:01  response sent</text>
+<text x="442" y="163" font-family="monospace" font-size="20" fill="#263d57" font-weight="400">09:42:03  parse started</text>
+<text x="442" y="197" font-family="monospace" font-size="20" fill="#b02135" font-weight="400">09:42:08  timeout</text>
+<path d="M200 233 L200 255 L400 275 M600 233 L600 255 L400 275 L400 289" stroke="#5483b5" stroke-width="3" fill="none"/><path d="M392 279L400 291L408 279" fill="#5483b5"/>
+<rect x="25" y="300" width="750" height="173" rx="12" fill="#fff" stroke="#c8d6e5"/>
+<text x="45" y="331" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="23" fill="#183c67" font-weight="700">合并视图  ·  task t-104</text>
+<path d="M71 351 H724" stroke="#e0eaf5" stroke-width="2"/><path d="M103 380 H695" stroke="#7898b7" stroke-width="4"/>
+<circle cx="103" cy="380" r="9" fill="#245f9a"/>
+<text x="103" y="411" text-anchor="middle" font-family="monospace" font-size="20" fill="#263d57">09:42:00</text>
+<text x="103" y="447" text-anchor="middle" font-size="22" font-weight="600" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" fill="#245f9a">已受理</text>
+<circle cx="300" cy="380" r="9" fill="#245f9a"/>
+<text x="300" y="411" text-anchor="middle" font-family="monospace" font-size="20" fill="#263d57">09:42:01</text>
+<text x="300" y="447" text-anchor="middle" font-size="22" font-weight="600" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" fill="#245f9a">返回响应</text>
+<circle cx="497" cy="380" r="9" fill="#26734e"/>
+<text x="497" y="411" text-anchor="middle" font-family="monospace" font-size="20" fill="#263d57">09:42:03</text>
+<text x="497" y="447" text-anchor="middle" font-size="22" font-weight="600" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" fill="#26734e">开始解析</text>
+<circle cx="695" cy="380" r="9" fill="#b02135"/>
+<text x="695" y="411" text-anchor="middle" font-family="monospace" font-size="20" fill="#263d57">09:42:08</text>
+<text x="695" y="447" text-anchor="middle" font-size="22" font-weight="600" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" fill="#b02135">超时</text>
+</svg>
